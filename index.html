@@ -1,9 +1,13 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Out of Service</title>
+  <!-- Fuente estilo cómic para los "HA!" -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&display=swap" rel="stylesheet">
   <style>
     * {
       box-sizing: border-box;
@@ -31,6 +35,53 @@
         linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
         linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
       background-size: 40px 40px;
+      z-index: 1;
+    }
+
+    /* Capa de risas estilo Guasón (Joker) */
+    .joker-bg {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .ha-text {
+      position: absolute;
+      font-family: 'Permanent Marker', 'Comic Sans MS', cursive, sans-serif;
+      font-weight: bold;
+      user-select: none;
+      opacity: 0.18;
+      letter-spacing: 0.05em;
+      animation: jokerFloat 6s infinite alternate ease-in-out;
+    }
+
+    /* Colores característicos: verde ácido y morado */
+    .ha-green {
+      color: #22c55e;
+      text-shadow: 0 0 15px rgba(34, 197, 94, 0.5);
+    }
+
+    .ha-purple {
+      color: #a855f7;
+      text-shadow: 0 0 15px rgba(168, 85, 247, 0.5);
+    }
+
+    .ha-red {
+      color: #ef4444;
+      text-shadow: 0 0 15px rgba(239, 68, 68, 0.4);
+    }
+
+    @keyframes jokerFloat {
+      0% {
+        transform: rotate(var(--rot)) scale(1);
+        opacity: 0.12;
+      }
+      100% {
+        transform: rotate(calc(var(--rot) + 4deg)) scale(1.06);
+        opacity: 0.28;
+      }
     }
 
     /* Contenedor del mensaje central */
@@ -40,11 +91,11 @@
       text-align: center;
       padding: 2.5rem;
       max-width: 600px;
-      background: rgba(15, 23, 42, 0.75);
-      border: 1px solid rgba(239, 68, 68, 0.3);
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid rgba(239, 68, 68, 0.35);
       border-radius: 16px;
       backdrop-filter: blur(8px);
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), 0 0 30px rgba(239, 68, 68, 0.1);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7), 0 0 30px rgba(239, 68, 68, 0.12);
     }
 
     .warning-icon {
@@ -171,12 +222,15 @@
 
   <div class="grid-bg"></div>
 
+  <!-- Contenedor donde se generan los "HA! HA! HA!" dispersos -->
+  <div class="joker-bg" id="jokerBg"></div>
+
   <!-- Mensaje Central -->
   <div class="message-container">
     <div class="warning-icon">⚠️</div>
     <h1 class="title">Service Unavailable</h1>
     <p class="description">
-      We are sorry, the website you are trying to reach is currently out of service, outdated or no longer exist.
+      We are sorry, the website you are trying to reach is currently out of service, outdated, no longer exist or maybe the owner turned unethical and we turned this site down.
     </p>
   </div>
 
@@ -188,6 +242,42 @@
       <div class="handle"></div>
     </div>
   </div>
+
+  <!-- Script para dispersar los "HA!" de forma aleatoria -->
+  <script>
+    const jokerBg = document.getElementById('jokerBg');
+    const phrases = ['HA!', 'HA', 'HAHA!', 'HA! HA!', 'HAA!'];
+    const colors = ['ha-green', 'ha-purple', 'ha-green', 'ha-purple', 'ha-red'];
+
+    // Posiciones distribuidas para cubrir toda la pantalla sin amontonarse demasiado
+    const spots = [
+      { top: 5, left: 6 },   { top: 12, left: 28 }, { top: 8, left: 55 },  { top: 6, left: 82 },
+      { top: 24, left: 12 }, { top: 28, left: 42 }, { top: 22, left: 72 }, { top: 30, left: 90 },
+      { top: 45, left: 4 },  { top: 48, left: 24 }, { top: 44, left: 78 }, { top: 52, left: 92 },
+      { top: 66, left: 10 }, { top: 70, left: 32 }, { top: 68, left: 66 }, { top: 65, left: 86 },
+      { top: 82, left: 5 },  { top: 85, left: 26 }, { top: 88, left: 52 }, { top: 84, left: 76 },
+      { top: 90, left: 91 }, { top: 16, left: 66 }, { top: 76, left: 45 }, { top: 36, left: 82 }
+    ];
+
+    spots.forEach((spot, index) => {
+      const span = document.createElement('span');
+      const phrase = phrases[Math.floor(Math.random() * phrases.length)];
+      const color = colors[index % colors.length];
+      const size = (Math.random() * 2.8 + 1.4).toFixed(2); // Entre 1.4rem y 4.2rem
+      const rotation = Math.floor(Math.random() * 70 - 35); // Entre -35deg y 35deg
+      const delay = (Math.random() * 4).toFixed(2);
+
+      span.className = `ha-text ${color}`;
+      span.textContent = phrase;
+      span.style.top = `${spot.top}%`;
+      span.style.left = `${spot.left}%`;
+      span.style.fontSize = `${size}rem`;
+      span.style.setProperty('--rot', `${rotation}deg`);
+      span.style.animationDelay = `${delay}s`;
+
+      jokerBg.appendChild(span);
+    });
+  </script>
 
 </body>
 </html>
